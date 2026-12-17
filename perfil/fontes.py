@@ -13,7 +13,7 @@ from fontTools.varLib import instancer
 
 @lru_cache(maxsize=None)
 def _woff2(arquivo: Path, texto: str, peso: int) -> bytes:
-    fonte = TTFont(arquivo)
+    fonte = TTFont(arquivo, recalcTimestamp=False)
     if "fvar" in fonte:
         eixos = {a.axisTag: a for a in fonte["fvar"].axes}
         fixos = {"wght": peso}
@@ -27,6 +27,7 @@ def _woff2(arquivo: Path, texto: str, peso: int) -> bytes:
     sub.populate(text="".join(sorted(set(texto + " "))))
     sub.subset(fonte)
     saida = io.BytesIO()
+    fonte.recalcTimestamp = False  # mesma entrada, mesmos bytes: regenerar não suja o git
     fonte.flavor = "woff2"
     fonte.save(saida)
     return saida.getvalue()

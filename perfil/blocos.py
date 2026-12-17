@@ -100,7 +100,7 @@ def botao_svg(texto: str, primario: bool) -> str:
         fundo = f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{h / 2 - 1}" fill="{E.DESTAQUE}"/>'
         cor = E.FUNDO
     else:
-        fundo = (f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{h / 2 - 1}" fill="none" '
+        fundo = (f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="{h / 2 - 1}" fill="{E.FUNDO}" '
                  f'stroke="{E.BORDA}" stroke-width="1.5"/>')
         cor = E.TEXTO
     corpo = (f'{fundo}<text x="{w / 2}" y="{h / 2 + 4.5}" text-anchor="middle" font-size="12.5" '

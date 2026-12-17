@@ -65,8 +65,13 @@ class TestBotao(unittest.TestCase):
     def test_botao_primario_ambar(self):
         self.assertIn('fill="#e8a33d"', botao_svg("LinkedIn ↗", True))
         sec = botao_svg("Portfólio ↗", False)
-        self.assertIn('fill="none"', sec)
         self.assertIn("stroke=", sec)
+
+    def test_botao_secundario_legivel_no_tema_claro(self):
+        # o texto é claro, então o botão precisa do próprio fundo escuro (o GitHub claro é branco)
+        sec = botao_svg("Portfólio ↗", False)
+        self.assertNotIn('fill="none"', sec)
+        self.assertIn('fill="#0e0e0e"', sec)
 
     def test_blocos_sem_url_externa(self):
         for svg in (topo_svg(perfil(), 940), sobre_svg(perfil(), 420), botao_svg("Demo do Mapiii ↗", False)):

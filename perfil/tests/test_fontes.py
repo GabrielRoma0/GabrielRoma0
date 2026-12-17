@@ -35,3 +35,12 @@ class TestFontes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDeterminismo(unittest.TestCase):
+    def test_subset_nao_grava_hora_atual(self):
+        # sem isso, cada geração muda todos os SVGs e suja o histórico
+        css = css_fonte_embutida("Inter", FONTES / "Inter.ttf", "xyz determinismo", 400)
+        gerado = TTFont(io.BytesIO(_fonte(css)))["head"].modified
+        original = TTFont(FONTES / "Inter.ttf")["head"].modified
+        self.assertEqual(gerado, original)
