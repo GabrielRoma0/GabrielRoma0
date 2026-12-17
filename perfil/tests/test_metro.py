@@ -84,3 +84,33 @@ class TestTextoLongo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestMetroVertical(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.svg = metro_svg(perfil_real(), "vertical")
+        cls.raiz = ET.fromstring(cls.svg)
+
+    def test_viewbox_estreito(self):
+        self.assertTrue(self.raiz.get("viewBox").startswith("0 0 420"))
+
+    def test_10_estacoes_e_telinhas(self):
+        self.assertEqual(len(self.raiz.findall(".//s:text[@class='nome-estacao']", NS)), 10)
+        cartoes = self.raiz.findall(".//s:rect[@class='cartao']", NS)
+        self.assertEqual(len(cartoes), 10)
+        for c in cartoes:
+            self.assertLessEqual(float(c.get("x")) + float(c.get("width")), 420 - 4)
+
+    def test_trem_desce(self):
+        self.assertIn("translate(0.0px,", self.svg)
+        self.assertIn("scaleY", self.svg)
+
+    def test_sem_url_externa_e_tamanho(self):
+        self.assertNotRegex(_sem_xmlns(self.svg), r"https?://")
+        self.assertLess(len(self.svg.encode("utf-8")), 500_000)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", self.svg)
+
+    def test_textos_reais_sem_corte(self):
+        for t in self.raiz.findall(".//s:text[@class='o-que-e']", NS):
+            self.assertFalse(t.text.endswith("…"), t.text)

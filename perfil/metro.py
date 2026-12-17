@@ -46,10 +46,11 @@ def _fontes(textos: str, terminal: str) -> str:
 
 
 def _telinha(i: int, n: int, est: Estacao, cx: float, top: float, cw: float, ch: float,
-             apontar: tuple[float, float, str]) -> str:
+             apontar: tuple[float, float, str], escala: float = 1.0) -> str:
     """Cartão com moldura + textos. `apontar` = (x, y, lado) da setinha."""
-    dev, dw = moldura(est, cx + 12, top + 10, PRINTS)
-    tx = cx + 12 + dw + 12
+    dev, dw = moldura(est, 0, 0, PRINTS)
+    dev = f'<g transform="translate({cx + 12:.1f} {top + 10 + (1 - escala) * 60:.1f}) scale({escala})">{dev}</g>'
+    tx = round(cx + 12 + dw * escala + 12, 1)
     colunas = int((cw - (tx - cx) - 12) / 5.4)
     o_que_e = "".join(f'<text class="o-que-e" x="{tx}" y="{top + 72 + k * 13.5}" font-size="10.5" '
                       f'fill="{E.TEXTO}" opacity=".85">{escape(l)}</text>'
@@ -119,6 +120,44 @@ def _horizontal(perfil: Perfil) -> tuple[str, str, int, int]:
     return "".join(partes), css, W, H
 
 
+def _vertical(perfil: Perfil) -> tuple[str, str, int, int]:
+    """Versão de celular: a linha desce pela esquerda e a telinha abre à direita da estação."""
+    est = perfil.estacoes
+    n = len(est)
+    W = 420
+    linha_x, y0, passo = 30.0, 40.0, 66.0
+    ys = [y0 + i * passo for i in range(n)]
+    H = int(ys[-1] + 40)
+    cx, cw, ch = 154.0, 262.0, 172.0
+    partes = []
+    for i, (y, e) in enumerate(zip(ys, est)):
+        top = min(max(y - ch / 2, 4.0), H - ch - 4)
+        partes.append(_telinha(i, n, e, cx, top, cw, ch, (cx + 1, y, "esquerda"), escala=0.55))
+
+    ultimo_real = n - 2 if est[-1].futura else n - 1
+    partes.append(f'<line x1="{linha_x}" y1="{y0}" x2="{linha_x}" y2="{ys[ultimo_real]}" stroke="{E.TRILHO}" '
+                  f'stroke-width="6" stroke-linecap="round"/>')
+    if est[-1].futura:
+        partes.append(f'<line x1="{linha_x}" y1="{ys[-2]}" x2="{linha_x}" y2="{ys[-1]}" stroke="{E.DESTAQUE}" '
+                      f'stroke-width="6" stroke-dasharray="2 9" stroke-linecap="round" opacity=".5"/>')
+    for j in range(ultimo_real):
+        partes.append(f'<rect class="rastro rs{j}" x="{linha_x - 3}" y="{ys[j]:.1f}" width="6" '
+                      f'height="{ys[j + 1] - ys[j]:.1f}" rx="3" fill="{E.DESTAQUE}"/>')
+    partes.append(f'<g class="trem"><rect x="{linha_x - 23}" y="0" width="11" height="44" rx="5.5" fill="{E.TEXTO}"/>'
+                  + "".join(f'<rect x="{linha_x - 20}" y="{6 + 12 * k}" width="4" height="8" rx="1" fill="{E.FUNDO}"/>'
+                            for k in range(3)) + '</g>')
+    for i, (y, e) in enumerate(zip(ys, est)):
+        partes.append(f'<circle class="anel an{i}" cx="{linha_x}" cy="{y:.1f}" r="10" fill="none" '
+                      f'stroke="{E.DESTAQUE}" stroke-width="2"/>')
+        partes.append(f'<circle class="estacao es{i}" cx="{linha_x}" cy="{y:.1f}" r="8" fill="{E.FUNDO}" '
+                      f'stroke="{E.TEXTO}" stroke-width="3"{" stroke-dasharray=\"3 3\"" if e.futura else ""}/>')
+        partes.append(f'<text class="nome-estacao" x="{linha_x + 20}" y="{y + 4:.1f}" font-size="12" '
+                      f'font-weight="600" fill="{E.SECUNDARIO if e.futura else E.TEXTO}">{escape(e.nome)}</text>')
+
+    css = _animacao(n, [(0.0, y - 22) for y in ys], ultimo_real, est, "translateY")
+    return "".join(partes), css, W, H
+
+
 def _animacao(n: int, posicoes: list[tuple[float, float]], ultimo_real: int, est: list[Estacao], eixo: str) -> str:
     t = tempos(n)
     slot, ciclo, viagem = t["slot"], t["ciclo"], t["inicio_parada"]
@@ -169,8 +208,10 @@ def _animacao(n: int, posicoes: list[tuple[float, float]], ultimo_real: int, est
 def metro_svg(perfil: Perfil, orientacao: str) -> str:
     if orientacao == "horizontal":
         corpo, css, W, H = _horizontal(perfil)
+    elif orientacao == "vertical":
+        corpo, css, W, H = _vertical(perfil)
     else:
-        raise NotImplementedError(orientacao)
+        raise ValueError(f"orientação {orientacao!r}: use horizontal ou vertical")
     import re
     visiveis = " ".join(re.findall(r">([^<>]+)<", corpo))
     terminal = "".join("".join(e.terminal_linhas or []) for e in perfil.estacoes)
