@@ -14,7 +14,6 @@ from perfil.molduras import moldura
 RAIZ = Path(__file__).resolve().parent
 PRINTS = RAIZ / "prints"
 FONTES = RAIZ / "fontes"
-DESTAQUE_PARADO = "Mapiii"  # estação mostrada quando a animação está desligada
 
 
 def tempos(n: int, viagem: float = 0.9, parada: float = 4.5) -> dict:
@@ -197,11 +196,12 @@ def _animacao(n: int, posicoes: list[tuple[float, float]], ultimo_real: int, est
                    f"{{transform:{escala}(1)}}100%{{transform:{escala}(0)}}}}"
                    f".rs{j}{{animation:rs{j} {ciclo}s linear infinite}}")
 
-    # animação desligada: trem parado no destaque, com a telinha dele aberta
-    k = next((i for i, e in enumerate(est) if e.nome == DESTAQUE_PARADO), ultimo_real)
-    css.append("@media (prefers-reduced-motion: reduce){*{animation:none!important}"
-               f".trem{{transform:{pos(posicoes[k])}}}.tl{k}{{opacity:1}}.es{k}{{fill:{E.DESTAQUE}}}"
-               + "".join(f".rs{j}{{transform:none}}" for j in range(min(k, ultimo_real))) + "}")
+    # "Reduzir movimento" ligado: o trem continua andando (o perfil é sobre o percurso),
+    # mas sem o anel pulsando e com a telinha só aparecendo, sem subir.
+    css.append("@media (prefers-reduced-motion: reduce){.anel{animation:none;opacity:0}"
+               f"@keyframes tl-suave{{0%,{_pct(a, ciclo)}{{opacity:0}}{_pct(a + 0.6, ciclo)},"
+               f"{_pct(slot + a - 0.1, ciclo)}{{opacity:1}}{_pct(slot + a + 0.5, ciclo)},100%{{opacity:0}}}}"
+               f".tl{{animation-name:tl-suave;animation-timing-function:linear}}}}")
     return "".join(css)
 
 

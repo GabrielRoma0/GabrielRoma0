@@ -52,6 +52,14 @@ class TestMetroHorizontal(unittest.TestCase):
     def test_reduced_motion(self):
         self.assertIn("@media (prefers-reduced-motion: reduce)", self.svg)
 
+    def test_reduced_motion_mantem_o_trem_andando(self):
+        # com "Reduzir movimento" ligado o trem continua andando; só saem pulso e subida da telinha
+        bloco = self.svg.split("@media (prefers-reduced-motion: reduce)")[1]
+        self.assertNotIn("*{animation:none", bloco)
+        self.assertNotIn(".trem{transform", bloco)
+        self.assertIn(".anel{animation:none", bloco)
+        self.assertIn("@keyframes tl-suave", bloco)
+
     def test_tamanho(self):
         self.assertLess(len(self.svg.encode("utf-8")), 500_000)
 
