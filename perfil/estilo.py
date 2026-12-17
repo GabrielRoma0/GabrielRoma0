@@ -1,0 +1,10 @@
+"""Paleta e medidas compartilhadas por todos os SVGs (valores do design aprovado)."""
+
+FUNDO = "#0e0e0e"
+TEXTO = "#f2efe8"
+SECUNDARIO = "#8f8a80"
+DESTAQUE = "#e8a33d"
+BORDA = "#2c2c2c"
+TRILHO = "#3a3631"
+TELINHA = "#151515"
+PREDIOS = "#17150f"

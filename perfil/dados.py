@@ -7,6 +7,7 @@ from pathlib import Path
 
 TIPOS = ("celular", "navegador", "terminal", "icone")
 MAX_ESTACOES = 12
+MAX_COLUNAS_TERMINAL = 36
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,9 @@ def _estacao(bruta: dict) -> Estacao:
         raise ValueError(f"estação {e.nome!r}: tipo {e.tipo} precisa de print_arquivo")
     if e.tipo == "terminal" and not e.terminal_linhas:
         raise ValueError(f"estação {e.nome!r}: tipo terminal precisa de terminal_linhas")
+    for linha in e.terminal_linhas or []:
+        if len(linha) > MAX_COLUNAS_TERMINAL:
+            raise ValueError(f"estação {e.nome!r}: linha de terminal com mais de {MAX_COLUNAS_TERMINAL} caracteres: {linha!r}")
     return e
 
 

@@ -55,3 +55,10 @@ class TestDados(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLinhasTerminal(unittest.TestCase):
+    def test_linha_de_terminal_longa_falha(self):
+        caminho = _com(lambda b: b["estacoes"][2]["terminal_linhas"].append("x" * 37))
+        with self.assertRaisesRegex(ValueError, "36"):
+            carregar_dados(caminho)
