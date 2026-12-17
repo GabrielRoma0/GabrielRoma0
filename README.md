@@ -12,3 +12,4 @@ Estagiário em IA aplicada e automação (Workfront e Fusion) e estudante de Ci�
 - **[Validador de CNPJ alfanumérico](https://github.com/GabrielRoma0/validador-cnpj-alfanumerico)**: biblioteca e CLI em Python para o CNPJ com letras da Reforma Tributária, com testes.
 - **[Citizen Assist AI · DSA](https://github.com/GabrielRoma0/GS2-DSA)**: catálogo de serviços para pessoas com deficiência em C, com lista encadeada, Merge Sort e Insertion Sort próprios.
 - **[LevelUp Rotina](https://github.com/GabrielRoma0/levelup-rotina)**: PWA de rotina com XP, níveis e sequência de dias, sem servidor.
+- **[Kanban de estudos](https://github.com/GabrielRoma0/kanban-estudos)**: quadro para organizar cursos em JavaScript puro, sem framework e sem build, com arrastar e soltar (mouse, toque e teclado), backup em JSON e testes com `node --test`. [Demo](https://gabrielroma0.github.io/kanban-estudos/)
